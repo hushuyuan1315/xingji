@@ -1,0 +1,11 @@
+# 构建生成物与第三方分发包：只影响 GitHub 语言统计与 diff 折叠，不影响下载和部署
+docs/index.html linguist-generated=true
+orbit-offline.html linguist-generated=true
+pages/** linguist-generated=true
+site/bulk-wasm.js linguist-generated=true
+cloudflare/worker/build/** linguist-generated=true
+
+# 预编译二进制与压缩包
+*.wasm binary
+*.exe binary
+*.zip binary
