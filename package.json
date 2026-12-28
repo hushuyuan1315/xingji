@@ -1,0 +1,25 @@
+{
+  "name": "xingji",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "星迹 · 本地优先的 X 关系星图",
+  "scripts": {
+    "start": "node preview.mjs",
+    "build": "node build.mjs && node docs.mjs && node offline.mjs && node offline-kit.mjs && node build.mjs",
+    "build:rust": "node build-rust.mjs",
+    "build:worker": "worker-build --release",
+    "offline:kit": "node offline-kit.mjs && node build.mjs",
+    "docs": "node docs.mjs && node build.mjs",
+    "deploy:cf": "npx wrangler login && npx wrangler deploy",
+    "test": "node site-test.mjs && node bulk-test.mjs && node native-test.mjs"
+  },
+  "dependencies": {
+    "fflate": "^0.8.2"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "katex": "^0.19.4"
+  }
+}

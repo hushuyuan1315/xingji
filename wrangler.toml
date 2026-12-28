@@ -1,0 +1,13 @@
+# 星迹 · Cloudflare Workers Free 零成本部署配置
+# 部署只需：npx wrangler login && npx wrangler deploy
+# Worker 入口已预编译，部署无需 cargo / Rust 工具链。
+
+name = "xingji"
+main = "cloudflare/worker/build/index.js"
+compatibility_date = "2026-12-28"
+
+[assets]
+directory = "pages"
+binding = "ASSETS"
+# 仅 /api/* 调用 Worker；静态页面由 Assets 直接提供，免费且不限请求数
+run_worker_first = ["/api", "/api/*"]

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; img-src 'self' data: blob:; form-action 'none'; object-src 'none'; base-uri 'none'">
+<title>星迹 · X 关系星图</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="gallery.css"><script src="file-guard.js"></script></head>
+<body>
+<header><div class="brand"><b><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="16" rx="13" ry="6.5" transform="rotate(-28 16 16)" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".65"/><path d="M16 9.5l1.5 5 5 1.5-5 1.5-1.5 5-1.5-5-5-1.5 5-1.5z" fill="currentColor"/><circle cx="27.4" cy="9.9" r="1.8" fill="currentColor"/></svg></b> 星迹</div><span id="mode">示例数据</span><div class="spacer"></div><button id="clear" hidden>清除数据</button><button id="aboutBtn" aria-haspopup="dialog">项目简介</button><button id="guideBtn">使用教程</button><button id="import">↑　导入归档</button></header>
+<div id="views"><button id="galleryTab" aria-pressed="true">3D 照片墙</button><button id="wallTab" aria-pressed="false">粒子双星</button><button id="printTab" aria-pressed="false">取关打印机</button></div>
+<section id="gallery" hidden>
+<div id="photoHeading"><h1 id="photoName"></h1><div id="stats"></div></div>
+<div id="stage"><div id="film"></div><div id="lanes" hidden></div></div>
+<div id="tools"><div id="caption"></div><div class="buttons"><button id="spin">暂停</button><button id="flatten">展开对比</button><button id="older">旧归档</button><button id="saveLocal">导出快照</button><button id="csv">导出名单</button></div></div>
+</section>
+<dialog id="about" aria-labelledby="aboutTitle">
+<button class="close" aria-label="关闭项目简介">×</button>
+<h2 id="aboutTitle">星迹 <small>项目简介</small></h2>
+<p>星迹把你的 X 粉丝与关注名单变成可探索的星图。拖动 3D 照片墙浏览粉丝，在粒子双星中查看互关关系，或用取关打印机筛选名单、复制 ID 和导出 CSV。</p>
+<h3>多久看一次？</h3>
+<p>如果确实需要跟踪变化，建议每周分析一次。首次导出快照，下次与新归档对比，就能看到哪些人新出现、哪些人不再出现，以及哪些人两次都在。</p>
+<p class="judgment">分析结果仅供参考。账号从名单中消失，也可能是账号停用或归档不完整。是否回关或取关，由你自己决定。</p>
+<h3>技术栈</h3>
+<p>HTML、CSS 和原生 JavaScript 构建页面，零框架、单文件可分发。照片墙采用 CSS 3D，粒子双星由自研 3D 数学与 Canvas 2D 绘制；fflate 在浏览器本地流式读取 ZIP 并生成快照；Rust 编译的 WebAssembly 内核负责海量字节扫描，Cloudflare Workers Free 与 worker-rs 承担零成本分发与边缘接口。</p>
+<h3>大规模数据处理与动态资源自适应</h3>
+<p>超过 16 MB 的归档自动启用 Rust 编译的 WebAssembly 内核（内嵌于页面，零外部请求）：SWAR/AVX2 跳引号扫描字节、64 位 ID 位标志表全量统计，去除旧版 96 MB 上限；WASM 不可用时回退纯 JS 流式内核。浏览器会按设备内存动态限定哈希表容量（约可用内存的 1/4，上限 2²⁷ 槽），不会把低配电脑拖卡。</p>
+<p>上亿条乃至 <strong>100 亿条</strong>请用本机原生 Rust 引擎：启动时探测 CPU 核数、实时负载与可用内存，自动留出 15% 内存和 25% 核心给系统与其它程序，并在运行中按负载动态伸缩工作线程。内存放得下时走多线程内存表；放不下时自动切换<strong>磁盘分区外部聚合</strong>，把 ID 按哈希分桶落盘、逐桶用同一内核聚合，内存占用始终有界，最后可导出紧凑索引流式查询。Cloudflare worker-rs 边缘接口复用同一份内核，静态站点托管免费额度即可，零服务器运维费用。</p>
+<p><strong>关于 X 官方归档的边界</strong>：粉丝/关注文件只含数字 ID，不含用户名与关注时间；已删除帖子仅保留约 14 天，收藏不在归档内，归档是生成时的快照而非实时镜像，近期内容可能缺失；部分账号实测可能出现 isPartialArchive 为 false 但个别名单文件缺失的情况。因此名单中少人不一定代表对方取关，也可能是账号停用、归档滞后或分卷不完整。</p>
+<p><a href="docs/index.html" target="_blank" rel="noopener">查看技术架构、性能图表与公式文档 ↗</a></p>
+<p><a href="xingji-offline.zip" download data-online-only>下载离线工具包（含单文件页面 + 原生引擎 + 离线部署说明）↗</a></p>
+<p class="farewell">愿大家在 X 上真诚以待，永远用不上星迹。</p>
+</dialog>
+<dialog id="tutorial" aria-labelledby="guideTitle">
+<div class="guideHead"><button class="close" aria-label="关闭教程">×</button><h2 id="guideTitle">星图使用教程</h2><small>首次使用，请保留快照 ZIP 或原始归档，方便下次对比。</small></div>
+<div id="guideSteps" role="group" aria-label="教程目录"></div>
+<div id="guideBody" aria-live="polite">
+<section data-step="申请归档"><h3>在哪里下载归档？</h3><p>在 X 中依次打开以下菜单，按页面提示申请归档。</p><div class="guideFlow">设置和隐私 → 你的账号 → 下载你的数据存档</div><p>收到通知后，在 X 下载 ZIP 文件，再回到这里选择「导入归档」。</p></section>
+<section data-step="本地导入" hidden><h3>先选最新的一份归档</h3><p>点击「导入归档 → 选择本地文件」，选择整个 ZIP。</p><p>已解压？在 data 文件夹同时选择以下文件和所有分卷，省去读取整包的时间。</p><dl><dt>follower.js</dt><dd>关注你的人</dd><dt>following.js</dt><dd>你关注的人</dd></dl><p>每次只选同一账号、同一次归档的文件。遗漏分卷会影响统计。ZIP 或名单没有大小上限，超大归档会自动切换到流式内核。</p></section>
+<section data-step="快照对比" hidden><h3>用两次名单查看变化</h3><div class="guideFlow">新归档 ＋ 旧快照 → 变化名单</div><p><strong>第一次</strong>　导入后在照片墙点「导出快照」，把 ZIP 按账号和日期保存在本地。</p><p><strong>下一次</strong>　先导入最新归档，再点「旧归档」选择上次的快照或原始 ZIP。确认属于同一账号，时间顺序正确。</p><p>查看结果后，再导出本次快照，为下次对比做准备。</p></section>
+<section data-step="名单分类" hidden><h3>只有一份归档，能看什么？</h3>
+<p>可以看当前粉丝、互相关注、待回关和当前未回粉。没有旧名单，就无法判断谁来过、谁离开了。</p>
+<dl><dt>当前未回粉</dt><dd>你关注了对方，对方目前没关注你。对方可能从未关注过你。</dd></dl>
+<h3>对比同一账号的两份归档后</h3>
+<dl><dt>新增关注</dt><dd>上次没在粉丝名单里，这次出现了。也可能是重新关注。</dd><dt>不再关注</dt><dd>上次是你的粉丝，这次名单里找不到了。无论你是否关注对方，都算在内。</dd><dt>真爱粉</dt><dd>两次都是你的粉丝。无需互关，也无法判断中间是否曾经取关。</dd><dt>仍关注的流失账号</dt><dd>在「不再关注」的人里，你现在还关注着的那部分人。他们也属于「当前未回粉」。</dd></dl>
+<p>例如，你关注了小林和小周，现在两人都没关注你。上次只有小林是你的粉丝，所以两人都算「当前未回粉」，只有小林算「仍关注的流失账号」。</p>
+<p>账号停用、封禁或分卷缺失也会导致 ID 消失。归档无法确认取关原因和具体时间。分类有重叠，人数不能直接相加。</p></section>
+<section data-step="三种视图" hidden><h3>从照片墙找到具体账号</h3><div class="guideMotion"><div>←　新增关注</div><div>不再关注　→</div><div>←　真爱粉</div></div><p><strong>3D 照片墙</strong>　拖动旋转，<strong>点击头像复制卡片上显示的 @用户名</strong>（真实归档只有数字 ID 时复制完整 ID）。插画由 ID 在本机生成。展开对比后中排只显示 ID，点行标签看名单。</p><p><strong>粒子双星</strong>　点名字追踪账号，点数字查名单。滚轮缩放，右键拖动旋转。</p><p><strong>取关打印机</strong>　按分类查看小票，可搜索、翻页或复制 ID。</p></section>
+<section data-step="复制导出" hidden><h3>怎样单独保留真爱粉名单？</h3><p>在打印机点「真爱粉」，再点「复制 ID 列表」或「导出 CSV」。搜索会进一步筛选，结果涵盖所有页。点击小票上的单个账号只复制它的 ID。</p><p>再次点击已选分类并清空搜索，即可获取全部去重账号。按钮数字显示操作人数。</p><dl><dt>CSV 名单</dt><dd>分类、完整 ID、已有用户名和 X 主页链接。用表格软件导入时把 ID 列设为文本，避免长数字失真。</dd><dt>ZIP 快照</dt><dd>保存本次粉丝和关注名单，供下次对比。CSV 无法充当快照。</dd></dl></section>
+<section data-step="隐私清除" hidden><h3>用完后如何清除？</h3><p>名单只在当前页面处理。点击「清除数据」或刷新页面，就会恢复示例。</p><p>如果下次还想对比，请先导出快照。清除页面数据不会删除设备上的文件或剪贴板内容。请妥善保管下载的 ZIP 和 CSV。</p></section>
+<section data-step="海量归档" hidden><h3>按归档规模选处理方式</h3>
+<p>不是所有数据都要在线上处理。星迹的主路径<strong>始终在你自己的设备上运算</strong>，Cloudflare 只负责把页面分发给你；归档特别大时，请走离线原生引擎：</p>
+<dl><dt>解压后 &lt; 16 MB（约 13 万条以内）</dt><dd>直接在本页导入 ZIP，几秒内完成，可完整浏览照片墙与粒子双星。</dd>
+<dt>16 MB ～ 数 GB（千万级）</dt><dd>本页自动进入海量模式：<strong>Rust/WebAssembly 内核</strong>逐块扫描 ZIP 中的关系文件，位标志表全量统计，去掉了旧版 96 MB 上限；3D 照片墙与粒子视图每组抽样 4000 条展示，打印机、CSV 和快照导出上限 20 万条/类。浏览器容量按设备内存自动收紧，不影响其它标签页。</dd>
+<dt>数 GB 以上（上亿 / 100 亿条）</dt><dd><strong>请改用离线部署</strong>：先下载离线工具包，解压归档后用 <code>bulk-native.exe</code> 在本机处理，统计与导出不依赖浏览器内存上限；需要看图时再把原始 ZIP 或抽样快照导入本页。</dd></dl>
+<p><a href="xingji-offline.zip" download data-online-only>下载离线工具包（单文件页面 + 原生引擎 + 离线部署说明）↗</a></p>
+<h3>离线部署怎么用（Windows）</h3>
+<p>① 解压工具包 → ② 从 X 下载归档并解压出 <code>data\follower*.js</code> 与 <code>following*.js</code>（分卷要齐全）→ ③ 把名单文件拖到 <code>run-offline.bat</code> 上，或在命令行运行 <code>bulk-native.exe follower*.js following*.js</code>。两档对比在末尾加 <code>--old old-follower*.js</code>。先运行 <code>bulk-native.exe --status</code> 可查看本机资源探测结果。</p>
+<p><strong>动态资源与不卡顿</strong>：原生引擎先探测 CPU 核数、实时负载、可用物理内存和磁盘剩余空间，自动预留 15% 内存与约 25% 核心，运行中每 200 ms 复测并按负载动态增减工作线程；内存放不下时自动切换磁盘分区模式。可用 <code>--threads</code>、<code>--mem-mb</code>、<code>--work</code> 手动覆盖。</p>
+<p><strong>100 亿条（10¹⁰）处理流程</strong>：单表需要约 120 GiB 内存，普通电脑装不下。引擎自动切换磁盘分区外部聚合：第一遍复用同一扫描器把 ID 按哈希写入 16–512 个分区文件；第二遍逐分区用同一位标志表聚合，峰值内存只等于单个分区；加 <code>--keep-index</code> 保留紧凑索引后，可用 <code>--index</code> 以 O(1) 内存流式导出任意筛选结果。命令示例：<code>bulk-native.exe --disk --mem-mb 4096 --work D:\bigdisk --keep-index follower*.js following*.js</code>。100 亿条约 1.18 TB 输入、约 90 GB 临时分区，耗时受磁盘吞吐硬约束，不能承诺固定秒数，但不会因内存耗尽或抢占全部核心而卡死电脑。</p>
+<p>macOS / Linux 与断网验证、常见问题等完整步骤见 <a href="docs/index.html#deploy" target="_blank" rel="noopener">部署教程 ↗</a>；技术架构、实测图表与公式推导见 <a href="docs/index.html" target="_blank" rel="noopener">星迹技术文档 ↗</a>。</p></section>
+</div><div class="guideFoot"><button id="guideBack">上一步</button><span id="guideCount"></span><button id="guideNext">下一步 →</button></div></dialog>
+<section id="printer" hidden>
+<div class="desk">
+<div class="machine"><div class="badge">ORBIT <i> / 02</i></div><span class="led">READY</span><div class="vent"></div><div class="mouth"></div></div>
+<div class="feed"><div id="paper">
+<div class="ticketLogo"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="16" rx="13" ry="6.5" transform="rotate(-28 16 16)" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".65"/><path d="M16 9.5l1.5 5 5 1.5-5 1.5-1.5 5-1.5-5-5-1.5 5-1.5z" fill="currentColor"/><circle cx="27.4" cy="9.9" r="1.8" fill="currentColor"/></svg></div><b id="receiptName"></b><h2 id="receiptTitle"></h2><div id="receiptTotal"></div>
+<div id="tickets"></div><div id="barcode"></div><div id="pageNo"></div></div></div></div>
+<div class="controls"><div id="scopeInfo"><strong id="scopeTitle"></strong><button id="definitions">分类说明 ↗</button></div><div id="firstRun" hidden>只有本次名单，暂时无法判断新增、流失和真爱粉。先保存快照，下次导入新归档，再用这份 ZIP 对比。<button id="baseline">导出本次快照</button></div><div id="channels"></div><p id="explain" aria-live="polite"></p><div><button id="compare">对比旧归档</button><button id="allOut" hidden>查看全部未回粉</button><button id="reprint">重新打印</button></div>
+<input id="old" type="file" multiple accept=".zip,.js,.json" hidden autocomplete="off">
+<input id="query" type="search" placeholder="搜索用户名或 ID" autocomplete="off">
+<div><button id="copyAll">复制 ID 列表</button><button id="saveList">导出 CSV</button></div><div><button id="prev">上一页</button><button id="next">下一页</button></div></div>
+</section>
+<main><div id="summary"><div id="name">@orbit_demo</div><div id="totals"></div><small id="guide">点名字追踪账号　·　点数字查名单</small></div>
+<canvas id="sky" aria-label="关系星图"></canvas>
+<aside id="detail" hidden></aside><div id="labels"><button class="star" aria-label="待回关名单"></button><button class="star" aria-label="互相关注名单"></button><button class="star" aria-label="未回粉名单"></button></div></main>
+<footer><span>仅本页可见 · 刷新即清除</span><nav><button id="pause">暂停</button><button id="demo">模拟回关</button><button id="reset">复位</button><button id="full">全屏</button></nav><span>右键旋转 · 滚轮缩放</span></footer>
+<dialog id="upload"><button class="close" aria-label="关闭">×</button><h2>导入 X 关系归档</h2>
+<p>在 X 的「设置和隐私 → 你的账号 → 下载你的数据存档」申请 ZIP。</p>
+<p>解压后打开 <code>data</code> 目录，同时选择这两份文件。</p>
+<div class="file"><code>follower.js</code><span>关注你的人</span></div>
+<div class="file"><code>following.js</code><span>你关注的人</span></div>
+<p>第一次使用只需本次归档。没有旧归档也能看当前关系，导入后记得保存快照。</p><p>若有同名 <code>-part1.js</code> 等分卷，请一起选择。也可直接选择原 ZIP，浏览器只解析两类关系文件。</p>
+
+<button id="try">载入测试数据 · 1,431 个账号</button><button id="pick">选择本地文件</button><input hidden id="files" type="file" multiple accept=".zip,.js,.json" autocomplete="off">
+<p id="progress" role="status"></p><small>不上传、不写入浏览器存储。刷新、离开本页或点击清除后恢复示例。名单以归档为准，不会自动同步。</small></dialog>
+<dialog id="directory"><button class="close" aria-label="关闭">×</button><h2 id="title"></h2><div id="hint"></div><input type="search" id="search" placeholder="搜索账号 ID 或用户名" autocomplete="off" spellcheck="false"><div id="rows"></div><button id="more">显示更多</button></dialog>
+<div id="toast" role="status" hidden></div><script type="module" src="app.js"></script></body></html>
+
+

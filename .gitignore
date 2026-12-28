@@ -1,0 +1,7 @@
+node_modules/
+.env
+/data/
+.wrangler/
+cloudflare/worker/target/
+*.pdb
+rust/bulk-native-static.exe
