@@ -9,7 +9,7 @@
 **解决了什么问题**：X 不提供直观的粉丝与关注变化视图，第三方关系分析又常要求上传名单或授权账号。星迹只用你的官方归档，就能看清谁新关注、谁悄悄离开、谁一直互相关注，对比两档快照识别单向关注、批量取关与异常账号，帮你判断关系是否对等、往来是否真实；所有名单只在自己设备上分析，不必交给别人的服务器。
 
 线上：`https://xingji-wall.pages.dev` · 离线包：`xingji-offline.zip` · 单文件：`orbit-offline.html` · 技术文档：[`docs/index.html`](docs/index.html)
-源码：[GitHub](https://github.com/hushuyuan1315/xingji) · [Gitee](https://gitee.com/hushuyuan1315/xingji)
+源码：[GitHub](https://github.com/hushuyuan1315/xingji) · [Gitee](https://gitee.com/onetree1314/xingji)
 
 ## X 官方归档的事实边界
 
@@ -26,7 +26,7 @@
 2. **动态资源自适应与保护（不假设固定核数）**：零依赖探测逻辑核心数、实时 CPU 负载、可用物理内存、磁盘剩余空间。默认预留 ≥512 MiB 且 ≥15% 总内存、约 25% 逻辑核心给系统与其它程序；内存预算默认只取「可用内存 − 预留」的 55%（上限总内存 50%）；运行中每 200 ms 复测负载与可用内存，按压力动态伸缩工作线程（`--status` 可查看探测结果，可用 `--threads`、`--mem-mb` 覆盖）。浏览器端按 `navigator.deviceMemory` 限定 WASM 表容量（约 1/4 设备内存，上限 2²⁷ 槽），低配机也不会被拖垮。
 3. **内存模式 / 磁盘分区模式自动切换**：估算唯一 ID 所需内存，放得下走多线程内存表；放不下自动走外部聚合——复用同一 `Scanner` 与 `Engine::route` 把 ID 按哈希分桶落盘（16–512 分区），再逐桶用同一 `Engine` 聚合，峰值内存只等于单个分区，支持 **100 亿条（10¹⁰）** 级别的总量；`--keep-index` 保留紧凑索引，`--index` 子命令以 O(1) 内存流式导出 ID。
 4. **浏览器流式管线**：`site/bulk.js` 先用 ZIP 中央目录只抽取关系文件（跳过 media/图片），fflate 逐块解压直接喂内核；ID 导出按 WASM 暂存区分块，消除大列表越界写；>16 MB 自动切换全量统计 + 抽样视图（3D/粒子每组抽样 4000 条，打印机与 CSV/快照导出上限 20 万条/类），WASM 不可用时回退纯 JS `site/bulk-js.js`。
-5. **Cloudflare worker-rs 边缘引擎（`cloudflare/worker/`）**：复用同一份 `rust/core.rs`，通过 `worker` crate 编译为 WASM，与静态资源由一个 Worker 统一提供。
+5. **Cloudflare worker-rs 边缘引擎（`cloudflare/worker/`）**：复用同一份 `rust/core.rs`，通过 `worker` crate 编译为 WASM，由 Pages Functions 提供 `/api/*` 接口。
 
 本机 16 核 / 32 GB、真实 X 格式 118 字节/条实测（实际速度取决于设备与磁盘状态）：
 
@@ -59,7 +59,7 @@
 
 | 场景          | 路径                                                          | 联网需求   | 适用规模               |
 | ----------- | ----------------------------------------------------------- | ------ | ------------------ |
-| 分享链接给别人用    | Cloudflare Workers Free                                     | 首次加载页面 | ≤3000 万条流畅         |
+| 分享链接给别人用    | Cloudflare Pages Free                                       | 首次加载页面 | ≤3000 万条流畅         |
 | 自己用、断网环境    | `xingji-offline.zip` 中的 `orbit-offline.html`                | 完全不需要  | ≤3000 万条           |
 | 上亿 / 100 亿条 | `xingji-offline.zip` 中的 `bulk-native.exe`（macOS/Linux 自行编译） | 完全不需要  | **100 亿（10¹⁰）及以上** |
 
@@ -139,6 +139,6 @@ npx wrangler pages deploy . --project-name <项目名> --branch production
 ## 源码与许可
 
 - GitHub：https://github.com/hushuyuan1315/xingji
-- Gitee：https://gitee.com/hushuyuan1315/xingji
+- Gitee：https://gitee.com/onetree1314/xingji
 - 许可：MIT（见 `LICENSE`），欢迎提交 Issue 与 Pull Request。
 
